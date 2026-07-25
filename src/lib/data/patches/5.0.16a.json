@@ -1,0 +1,14 @@
+{
+  "version": "5.0.16a",
+  "extends": "5.0.16",
+  "name": "5.0.16 핫픽스",
+  "source": "https://news.blizzard.com/en-us/article/24289266/starcraft-ii-5-0-16-hotfix-patch-notes",
+  "notes": "1차 핫픽스. 애벌레 9.5→9.9. 생산시간: 사신 32→34, 사도(관문 전) 30→33, 고위·암흑기사 43→40. 미반영: 간헐천 2500→2000, 지뢰 고정시간 1.07→0.85, 모선 체력.",
+  "larva": { "spawnSeconds": 9.9 },
+  "units": {
+    "reaper": { "buildTime": 34 },
+    "adept": { "buildTime": 33 },
+    "high_templar": { "buildTime": 40 },
+    "dark_templar": { "buildTime": 40 }
+  }
+}

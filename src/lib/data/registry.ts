@@ -72,6 +72,8 @@ export function resolvePatch(
     harvest: deepMerge(base.harvest, ov.harvest ?? {}),
     start: deepMerge(base.start, ov.start ?? {}),
     base: deepMerge(base.base, ov.base ?? {}),
+    larva: base.larva ? deepMerge(base.larva, ov.larva ?? {}) : ov.larva,
+    warpInSeconds: ov.warpInSeconds ?? base.warpInSeconds,
     units: mergeUnits(base.units, ov.units ?? {}),
   };
 

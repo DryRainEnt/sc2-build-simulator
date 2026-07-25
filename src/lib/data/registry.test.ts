@@ -104,9 +104,9 @@ describe("패치 레지스트리 — 실데이터 로드", () => {
     expect(DEFAULT_PATCH.units.scv.isWorker).toBe(true);
   });
 
-  it("최신 기본 패치는 5.0.16 (시작 일꾼 8, 핫픽스 생산시간)", () => {
-    // 정렬상 최신이 기본값
-    expect(DEFAULT_PATCH.id).toBe("5.0.16");
+  it("최신 기본 패치는 5.0.16b (핫픽스 체인 최상단)", () => {
+    // 정렬상 최신이 기본값: 5.0.14 < 5.0.16 < 5.0.16a < 5.0.16b
+    expect(DEFAULT_PATCH.id).toBe("5.0.16b");
     // 시작 일꾼 12→8, 나머지 시작조건은 5.0.14 상속
     expect(DEFAULT_PATCH.start.workers).toBe(8);
     expect(DEFAULT_PATCH.start.minerals).toBe(50);
@@ -115,11 +115,18 @@ describe("패치 레지스트리 — 실데이터 로드", () => {
     expect(DEFAULT_PATCH.units.hatchery.supplyProvided).toBe(4);
     expect(DEFAULT_PATCH.units.hatchery.minerals).toBe(300);
     expect(getPatchById("5.0.14").units.hatchery.minerals).toBe(275); // 5.0.14는 275
-    // 핫픽스 생산시간 오버라이드
+    // 1차 핫픽스(5.0.16a) 생산시간 오버라이드 → 5.0.16b가 상속
     expect(DEFAULT_PATCH.units.reaper.buildTime).toBe(34);
     expect(DEFAULT_PATCH.units.adept.buildTime).toBe(33);
     expect(DEFAULT_PATCH.units.high_templar.buildTime).toBe(40);
     expect(DEFAULT_PATCH.units.dark_templar.buildTime).toBe(40);
+    // 2차 핫픽스(5.0.16b): 사령부 300, 행성요새 250, 유령 보급 2
+    expect(DEFAULT_PATCH.units.command_center.minerals).toBe(300);
+    expect(DEFAULT_PATCH.units.planetary_fortress.minerals).toBe(250);
+    expect(DEFAULT_PATCH.units.ghost.supply).toBe(2);
+    // 애벌레 9.9(1차 핫픽스), 초기 5.0.16은 9.5
+    expect(DEFAULT_PATCH.larva?.spawnSeconds).toBe(9.9);
+    expect(getPatchById("5.0.16").larva?.spawnSeconds).toBe(9.5);
     // 손대지 않은 값은 상속 유지
     expect(DEFAULT_PATCH.units.marine.buildTime).toBe(18);
     // 5.0.14도 여전히 선택 가능(일꾼 12)
