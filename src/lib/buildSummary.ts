@@ -31,7 +31,9 @@ function describe(
 ): { key: string; label: string; unitId?: string } {
   switch (e.kind) {
     case "train_worker":
-      return { key: "worker", label: tr("일꾼") };
+      return e.gastric
+        ? { key: "gastric", label: tr("가스트릭") }
+        : { key: "worker", label: tr("일꾼") };
     case "train_unit":
     case "build_structure": {
       const name = nm(e.unitId, patch.units[e.unitId]?.name ?? e.unitId);
@@ -130,6 +132,8 @@ export function layoutTimeline(events: BuildEvent[], patch: PatchData, race: Rac
   const facMap = new Map<string, TimelineBar[]>();
   const miscBars: TimelineBar[] = [];
   for (const s of sched) {
+    const src = events[s.eventIndex];
+    const gastric = src?.kind === "train_worker" && src.gastric;
     const bar: TimelineBar = {
       kind: "prod",
       start: s.start,
@@ -137,7 +141,7 @@ export function layoutTimeline(events: BuildEvent[], patch: PatchData, race: Rac
       orderTime: s.orderTime,
       lane: 0,
       eventIndex: s.eventIndex,
-      label: nm(s.unitId, patch.units[s.unitId]?.name ?? s.unitId),
+      label: gastric ? nm("gastric", "Gastric") : nm(s.unitId, patch.units[s.unitId]?.name ?? s.unitId),
       unitId: s.unitId,
       machineId: s.machineId,
       isBuilding: s.isBuilding,

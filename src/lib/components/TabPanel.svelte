@@ -12,6 +12,7 @@
     queueTransfer,
     queueDeath,
     queueInject,
+    queueGastric,
     queueAddon,
     removeAddon,
     selectedTrack,
@@ -50,7 +51,12 @@
     { id: "min1", label: "미네랄 복귀 +1" },
     { id: "pause", label: "채취 정지" },
     { id: "death", label: "일꾼 사망" },
-    ...(faction.race === "zerg" ? [{ id: "inject", label: "퀸 인젝트" }] : []),
+    ...(faction.race === "zerg"
+      ? [
+          { id: "inject", label: "퀸 인젝트" },
+          { id: "gastric", label: "가스트릭" },
+        ]
+      : []),
   ];
 
   // 자원 아이콘 (한 번만 해석)
@@ -132,6 +138,9 @@
         break;
       case "inject":
         queueInject(side, cur);
+        break;
+      case "gastric":
+        queueGastric(side, cur);
         break;
     }
   }

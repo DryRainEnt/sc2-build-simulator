@@ -112,6 +112,8 @@ export interface PatchData {
 export interface TrainWorkerEvent {
   time: number;
   kind: "train_worker";
+  /** 가스트릭(저그 추출장 트릭): 인구 상한을 넘겨 드론 1기를 미리 확보. 추출장 취소 손실 소액 추가. */
+  gastric?: boolean;
 }
 
 export interface TrainUnitEvent {

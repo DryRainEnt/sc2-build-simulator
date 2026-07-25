@@ -81,6 +81,11 @@ function buildOps(
     switch (e.kind) {
       case "train_worker":
         emitProduction(i, e.time, findWorker(patch, race));
+        // 가스트릭: 추출장 취소 순손실(25%)만큼 미네랄 추가 소모 (드론·라바·보급은 드론 경로 그대로)
+        if (e.gastric) {
+          const extractorLoss = Math.round((patch.units["extractor"]?.minerals ?? 25) * 0.25);
+          push({ t: e.time, type: "spend", minerals: extractorLoss, gas: 0, supply: 0 });
+        }
         break;
       case "train_unit": {
         const def = patch.units[e.unitId];

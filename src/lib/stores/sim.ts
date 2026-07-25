@@ -204,6 +204,11 @@ export function queueInject(side: Side, marker: number): void {
   addEvent(side, { time: marker, kind: "inject" });
 }
 
+/** 가스트릭(추출장 트릭): 인구 상한을 넘겨 드론 1기를 미리 확보. */
+export function queueGastric(side: Side, marker: number): void {
+  addEvent(side, { time: marker, kind: "train_worker", gastric: true });
+}
+
 /** 건물 트랙 선택 토글 (애드온 부착 대상). */
 export function selectTrack(side: Side, machineId: string): void {
   selectedTrack.update((cur) =>

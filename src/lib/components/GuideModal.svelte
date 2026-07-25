@@ -34,6 +34,7 @@
       items: [
         "‘행동’ 탭에서 가스 일꾼 +1 / 미네랄 복귀 / 채취 정지 / 일꾼 사망을 배치합니다.",
         "채취 정지 막대는 아래쪽 끝 노드를 드래그해 기간을 조절합니다.",
+        "저그는 ‘가스트릭’(추출장 트릭)으로 인구 상한을 넘겨 드론 1기를 미리 확보할 수 있습니다(‘행동’ 탭).",
       ],
     },
     {
@@ -82,6 +83,7 @@
       items: [
         "In the Actions tab, place Gas worker +1 / Mineral worker / Pause mining / Worker death.",
         "For a mining pause, drag the bottom end node to adjust its duration.",
+        "Zerg can use ‘Gastric’ (the extractor trick) to squeeze one drone over the supply cap (Actions tab).",
       ],
     },
     {

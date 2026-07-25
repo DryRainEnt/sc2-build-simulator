@@ -84,6 +84,7 @@ const EN: Record<string, string> = {
   "채취 정지": "Pause mining",
   "일꾼 사망": "Worker death",
   "퀸 인젝트": "Queen inject",
+  가스트릭: "Gastric",
   "시간선을 클릭해 마커를 먼저 배치하세요": "Click the timeline to place a marker first",
   "현재 마커": "Current marker",
   선택: "Selected",
@@ -213,6 +214,7 @@ const KO_NAME: Record<string, string> = {
   lurker_den: "가시지옥 굴", infestation_pit: "감염 구덩이", spire: "둥지탑",
   greater_spire: "거대 둥지탑", nydus_network: "땅굴망", ultralisk_cavern: "울트라리스크 동굴",
   // 저그 유닛
+  gastric: "가스트릭",
   drone: "일벌레", overlord: "대군주", overseer: "감시 군주", queen: "여왕", zergling: "저글링",
   baneling: "맹독충", roach: "바퀴", ravager: "궤멸충", hydralisk: "히드라리스크",
   lurker: "가시지옥", infestor: "감염충", swarm_host: "군단 숙주", ultralisk: "울트라리스크",

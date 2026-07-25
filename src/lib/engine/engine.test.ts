@@ -260,6 +260,15 @@ describe("시뮬레이션 — 보급 공급", () => {
     expect(done.workers).toBe(13);
   });
 
+  it("가스트릭: 드론 생산 + 추출장 취소 손실(25%)만큼 미네랄 추가 소모", () => {
+    const normal = simulate([{ time: 0, kind: "train_worker" }], LOTV_PATCH, { duration: 40, race: "zerg" });
+    const gastric = simulate([{ time: 0, kind: "train_worker", gastric: true }], LOTV_PATCH, { duration: 40, race: "zerg" });
+    const extra = normal.stateAt(1).minerals - gastric.stateAt(1).minerals;
+    expect(extra).toBe(Math.round(LOTV_PATCH.units.extractor.minerals * 0.25)); // 25*0.25≈6
+    // 드론은 정상적으로 생산되어 완료 후 채취 인구 증가
+    expect(gastric.stateAt(40).workers).toBe(gastric.stateAt(0).workers + 1);
+  });
+
   it("저그 건물 건설 시 드론 1 소모 + 보급 반환 (변태건물은 소모 없음)", () => {
     // 스포닝풀(드론 변태) → 시작 12드론 중 1 소모, 보급도 1 반환
     const pool = simulate([{ time: 0, kind: "build_structure", unitId: "spawning_pool" }], LOTV_PATCH, {
