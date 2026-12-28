@@ -1,0 +1,41 @@
+{
+  "version": "5.0.17",
+  "extends": "5.0.16b",
+  "name": "5.0.17 (12일꾼 롤백, 최신)",
+  "releaseDate": "2026-10-07",
+  "source": "https://news.blizzard.com/en-us/article/24309308/starcraft-ii-5-0-17-patch-notes",
+  "notes": "5.0.16 변경 대부분을 5.0.15로 롤백(2026-10-07). 시작 일꾼 8→12, 본진 인구 13→15·부화장류 4→6, 사령부 300→400, 행성 요새 250→150, 부화장 300→275, 애벌레 9.9→10.7, 갑피 비용 원복, 사신 34→32, 사도 33→30, 워프 쿨다운 원복, 세균 장막 연구 부활. 고위·암흑기사 생산시간(40)은 노트에 언급이 없어 유지. 워프인은 빠른 동력장 3.6초 기준(느린 동력장 11초는 미반영). 미반영: 미네랄 대형1800/소형900·간헐천2250, 전투 수치.",
+  "start": { "workers": 12 },
+  "larva": { "spawnSeconds": 10.7 },
+  "warpInSeconds": 3.6,
+  "units": {
+    "command_center": { "minerals": 400, "supplyProvided": 15 },
+    "orbital_command": { "supplyProvided": 15 },
+    "planetary_fortress": { "minerals": 150, "supplyProvided": 15 },
+    "reaper": { "buildTime": 32 },
+    "nexus": { "supplyProvided": 15 },
+    "zealot": { "warpCooldown": 20 },
+    "adept": { "buildTime": 30, "warpCooldown": 20 },
+    "stalker": { "warpCooldown": 23 },
+    "sentry": { "warpCooldown": 23 },
+    "high_templar": { "warpCooldown": 32 },
+    "dark_templar": { "warpCooldown": 32 },
+    "hatchery": { "minerals": 275, "supplyProvided": 6 },
+    "lair": { "supplyProvided": 6 },
+    "hive": { "supplyProvided": 6 },
+    "ground_carapace_1": { "minerals": 150, "gas": 150 },
+    "ground_carapace_2": { "minerals": 200, "gas": 200 },
+    "ground_carapace_3": { "minerals": 250, "gas": 250 },
+    "microbial_shroud": {
+      "name": "Microbial Shroud",
+      "race": "zerg",
+      "category": "upgrade",
+      "minerals": 150,
+      "gas": 150,
+      "supply": 0,
+      "buildTime": 79,
+      "requires": ["infestation_pit"],
+      "note": "비용=5.0.15 노트. 연구시간 79초는 4.11 도입 당시 값(이후 변경 기록 없음)"
+    }
+  }
+}

@@ -251,6 +251,7 @@ const KO_NAME: Record<string, string> = {
   centrifugal_hooks: "원심 고리", pneumatized_carapace: "기낭 갑피", burrow: "잠복",
   adaptive_talons: "적응형 발톱", seismic_spines: "진동 가시뼈", anabolic_synthesis: "합성 동화 작용",
   chitinous_plating: "키틴질 장갑", neural_parasite: "신경 기생충", pathogen_glands: "병원균 분비선",
+  microbial_shroud: "세균 장막",
 };
 
 /** 유닛/건물/업글 이름 로컬라이저. 사용: {$un(u.id, u.name)} */
