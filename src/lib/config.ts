@@ -22,5 +22,5 @@ export function formatTime(sec: number, format: "sec" | "mmss" = "sec"): string 
     const s = Math.max(0, Math.round(sec));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
-  return `${sec}s`;
+  return `${Math.round(sec * 10) / 10}s`; // 3.6·10.7 등 소수 누적 오차 제거
 }
