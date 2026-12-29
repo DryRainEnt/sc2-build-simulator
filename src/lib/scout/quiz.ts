@@ -96,6 +96,7 @@ export function makeQuestion(answer: ScoutBuild, pool: ScoutBuild[], level: Diff
 /** 정답이 최대한 겹치지 않는 한 판. pool 은 종족별로 나뉜 후보 목록들. */
 export function makeQuiz(pools: ScoutBuild[][], level: Difficulty, rng: Rng, count = QUESTIONS): Question[] {
   const entries = pools.flatMap((pool) => pool.map((answer) => ({ answer, pool })));
+  if (entries.length === 0) return [];
   const order: typeof entries = [];
   while (order.length < count) {
     const batch = shuffle(entries, rng);

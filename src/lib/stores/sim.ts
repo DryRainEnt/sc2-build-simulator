@@ -59,6 +59,10 @@ export function setMode(m: AppMode): void {
   } else location.hash = m;
 }
 
+/** 정찰 훈련에서 내 종족 (추론/퀴즈 공유). localStorage 영속. */
+export const myRace = writable<Race | "all">(loadLS<Race | "all">("scbs-my-race", "all"));
+persist(myRace, "scbs-my-race");
+
 // ── 스토어 ─────────────────────────────────────────────────────────────
 // 앱 기본 패치는 최신(정렬상 마지막). 테스트는 LOTV_PATCH(5.0.14) 별도 사용.
 export const patch = writable<PatchData>(DEFAULT_PATCH);

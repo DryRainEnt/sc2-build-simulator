@@ -12,6 +12,8 @@ export const DEFAULT_TOL = 10;
 const TOWN_HALLS: Record<Race, string> = { terran: "command_center", protoss: "nexus", zerg: "hatchery" };
 /** 상황에 따라 누구나 짓는 건물 — 빌드 판별 근거로 쓰지 않는다. */
 const ADAPTIVE = new Set(["bunker", "missile_turret", "spore_crawler", "spine_crawler", "shield_battery"]);
+/** 어느 빌드든 뽑을 수 있는 기본 유닛 — 원본 기록에 없다고 해서 그 빌드를 지우지 않는다. */
+const COMMON_UNITS = new Set(["marine", "zergling", "queen"]);
 /** 기지 변형 — 기지 수에 이미 포함. 번식지만 테크 신호로 남긴다. */
 const TOWN_HALL_MORPHS = new Set(["orbital_command", "planetary_fortress"]);
 
@@ -76,6 +78,7 @@ export type Conflict =
 export function conflictOf(b: ScoutBuild, o: Observation, tol = DEFAULT_TOL): Conflict | null {
   if (o.t + tol <= b.until && countAt(b, o.id, o.where, o.t + tol) < o.n) {
     const at = timeOfNth(b, o.id, o.where, o.n);
+    if (at === null && COMMON_UNITS.has(o.id)) return null;
     return at === null ? { kind: "never", n: o.n } : { kind: "late", n: o.n, at };
   }
   if (o.op === "exactly" && countAt(b, o.id, o.where, o.t - tol) > o.n) {

@@ -5,6 +5,7 @@ import { SCOUT_BUILDS, buildsOf, parseSteps } from "./builds";
 import { conflictOf, countAt, remaining, suggestScouting } from "./deduce";
 import { generateClues, makeQuiz, scoreFor, type Difficulty, type Rng } from "./quiz";
 import { subject } from "./text";
+import { TIPS } from "./tips";
 import type { Observation } from "./types";
 
 const RACES: Race[] = ["terran", "protoss", "zerg"];
@@ -54,6 +55,31 @@ describe("빌드 도감 데이터", () => {
   });
 });
 
+describe("매치업과 팁", () => {
+  it("모든 빌드에 팁이 있고 남는 팁은 없다", () => {
+    expect(Object.keys(TIPS).sort()).toEqual(SCOUT_BUILDS.map((b) => b.id).sort());
+    for (const [id, tip] of Object.entries(TIPS)) {
+      const texts = [tip.exposed, ...Object.values(tip.late)];
+      expect(texts.length, id).toBeGreaterThan(1);
+      for (const x of texts) expect(x.ko && x.en, id).toBeTruthy();
+    }
+  });
+
+  it("9개 매치업 모두 퀴즈를 낼 수 있고, 다른 매치업 빌드가 섞이지 않는다", () => {
+    for (const me of RACES)
+      for (const foe of RACES) {
+        const pool = buildsOf(foe, me);
+        expect(pool.length, `${me} vs ${foe}`).toBeGreaterThanOrEqual(4);
+        for (const q of makeQuiz([pool], "hard", seeded(7))) {
+          expect(q.choices).toHaveLength(4);
+          expect(q.choices.every((c) => c.race === foe && TIPS[c.id].late[me])).toBe(true);
+          expect(remaining(q.choices, q.clues)).toEqual([q.answer]);
+        }
+      }
+    expect(buildsOf("terran", "zerg").map((b) => b.id)).not.toContain("t_proxy_marauder");
+  });
+});
+
 describe("추론", () => {
   it("조사", () => {
     expect(subject("정제소")).toBe("정제소가");
@@ -88,6 +114,11 @@ describe("추론", () => {
     expect(conflictOf(b, see(120, "roach_warren", "atLeast", 1))).toMatchObject({ kind: "never" });
   });
 
+  it("기본 유닛은 '없음'으로 지우지 않고, 시각이 너무 이르면 지운다", () => {
+    expect(conflictOf(byId("z_proxy_hatch"), see(90, "zergling", "atLeast", 1))).toBeNull();
+    expect(conflictOf(byId("z_3hatch"), see(90, "zergling", "atLeast", 1))).toMatchObject({ kind: "late" });
+  });
+
   it("본진에 병영이 없는데 가스가 있으면 전진 병영만 남는다", () => {
     const left = remaining(buildsOf("terran"), [see(75, "barracks", "exactly", 0), see(75, "refinery", "atLeast", 1)]);
     expect(left.map((b) => b.id).sort()).toEqual(["t_proxy_marauder", "t_proxy_reaper"]);
@@ -119,7 +150,7 @@ describe("문제 생성", () => {
   it("퀴즈: 10문제, 보기 4개, 정답 유일, 정답 빌드 반복 없음", () => {
     for (const level of ["easy", "normal", "hard"] as Difficulty[])
       for (let seed = 1; seed <= 10; seed++) {
-        const qs = makeQuiz(RACES.map(buildsOf), level, seeded(seed));
+        const qs = makeQuiz(RACES.map((r) => buildsOf(r)), level, seeded(seed));
         expect(qs).toHaveLength(10);
         expect(new Set(qs.map((q) => q.answer.id)).size).toBe(10);
         for (const q of qs) {
@@ -136,6 +167,10 @@ describe("문제 생성", () => {
       const ids = makeQuiz([buildsOf("terran")], "easy", seeded(seed), 30).map((q) => q.answer.id);
       ids.slice(1).forEach((id, i) => expect(id).not.toBe(ids[i]));
     }
+  });
+
+  it("후보가 없으면 빈 퀴즈 (무한 반복하지 않음)", () => {
+    expect(makeQuiz([[]], "easy", seeded(1))).toEqual([]);
   });
 
   it("점수: 오답 0, 빠를수록·연속일수록 높다", () => {

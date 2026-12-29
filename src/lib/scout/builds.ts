@@ -1,4 +1,5 @@
 import type { Race } from "../engine/types";
+import { TIPS } from "./tips";
 import type { BuildStep, BuildStyle, ScoutBuild, Text } from "./types";
 
 // 정찰 훈련용 빌드 도감 (12일꾼 시작 = 5.0.17 기준).
@@ -6,6 +7,7 @@ import type { BuildStep, BuildStyle, ScoutBuild, Text } from "./types";
 // 타이밍은 Spawning Tool 에 공개된 빌드(source)의 시작 시각을 옮긴 것이다. 임의로 지어낸 수치는 없다.
 // 표기: "시각 id", 여러 개는 "*n", 전진 건물은 "@proxy". 예) "0:35 barracks@proxy, 4:21 barracks*2"
 // - 일꾼·보급 건물은 생략. 추출장 트릭(곧바로 취소)도 생략.
+// - 상황별 팁과 등장 매치업은 tips.ts 에 같은 id 로 적는다.
 // - 새 빌드를 추가하면 테스트가 테크트리 순서와 "다른 빌드와 구별 가능한지"를 자동 검사한다.
 
 const SRC = "https://lotv.spawningtool.com/build/";
@@ -201,6 +203,7 @@ const ZERG: ScoutBuild[] = [
 
 export const SCOUT_BUILDS: ScoutBuild[] = [...TERRAN, ...PROTOSS, ...ZERG];
 
-export function buildsOf(race: Race): ScoutBuild[] {
-  return SCOUT_BUILDS.filter((b) => b.race === race);
+/** 상대 종족의 빌드. 내 종족(me)을 주면 그 매치업에서 만날 수 있는 것만. */
+export function buildsOf(race: Race, me: Race | "all" = "all"): ScoutBuild[] {
+  return SCOUT_BUILDS.filter((b) => b.race === race && (me === "all" || me in TIPS[b.id].late));
 }

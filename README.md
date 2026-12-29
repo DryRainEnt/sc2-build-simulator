@@ -46,6 +46,8 @@ Speed quiz. Each entry links its source and lists start times in a one-line form
 (`0:35 barracks@proxy, 4:21 barracks*2`). Tests check that every build follows the
 tech tree and can be told apart from the others, so adding one is a single entry.
 
+Matchups and situational tips live in `src/lib/scout/tips.ts` under the same id.
+
 ## License
 
 Source code: [MIT](LICENSE).

@@ -8,8 +8,9 @@
   import { eliminatedBy } from "../scout/deduce";
   import { LEVELS, QUESTIONS, makeQuiz, scoreFor, type Difficulty, type Question } from "../scout/quiz";
   import { clock, describeConflict, describeObs, tx } from "../scout/text";
-  import { loadLS, persist } from "../stores/sim";
+  import { loadLS, myRace, persist } from "../stores/sim";
   import BuildOrder from "./BuildOrder.svelte";
+  import BuildTips from "./BuildTips.svelte";
   import ClueList from "./ClueList.svelte";
 
   type RaceChoice = Race | "all";
@@ -42,7 +43,8 @@
   let deadline = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
 
-  $: key = `${race}:${level}`;
+  // 내 종족을 고르기 전(전체) 기록은 기존 키를 그대로 쓴다.
+  $: key = $myRace === "all" ? `${race}:${level}` : `${$myRace}v${race}:${level}`;
   $: q = questions[index];
   $: limit = LEVELS[level].seconds;
   $: correctCount = answers.filter((a, i) => a === questions[i]?.answer.id).length;
@@ -65,7 +67,7 @@
   }
 
   function start() {
-    questions = makeQuiz(race === "all" ? RACES.map((r) => buildsOf(r.id)) : [buildsOf(race)], level, Math.random);
+    questions = makeQuiz(race === "all" ? RACES.map((r) => buildsOf(r.id, $myRace)) : [buildsOf(race, $myRace)], level, Math.random);
     index = 0;
     answers = [];
     score = 0;
@@ -124,6 +126,12 @@
       <h2>{$t("스피드 퀴즈")}</h2>
       <p class="sub">{$t("공개된 정찰 정보를 보고 상대 빌드를 맞혀 보세요. 빠를수록, 연속으로 맞힐수록 점수가 높습니다.")}</p>
       <div class="box setup">
+        <h3>{$t("내 종족")}</h3>
+        <div class="row">
+          {#each RACE_CHOICES as r}
+            <button class="btn" class:on={$myRace === r.id} aria-pressed={$myRace === r.id} on:click={() => ($myRace = r.id)}>{$t(r.label)}</button>
+          {/each}
+        </div>
         <h3>{$t("상대 종족")}</h3>
         <div class="row">
           {#each RACE_CHOICES as r}
@@ -186,7 +194,7 @@
             <button class="btn primary" on:click={next}>{index + 1 < questions.length ? $t("다음 문제") : $t("결과 보기")}</button>
           </div>
           <p>{$tx(q.answer.desc)}</p>
-          <p><b>{$t("대응")}</b> {$tx(q.answer.answer)}</p>
+          <BuildTips build={q.answer} me={$myRace} />
           <button class="btn" aria-expanded={showOrder} on:click={() => (showOrder = !showOrder)}>{showOrder ? $t("접기") : $t("빌드 순서 보기")}</button>
           {#if showOrder}<BuildOrder build={q.answer} />{/if}
         </div>

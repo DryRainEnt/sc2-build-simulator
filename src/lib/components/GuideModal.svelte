@@ -50,6 +50,7 @@
         "상단의 ‘빌드 추론’에서는 정찰 정보가 하나씩 공개됩니다. 불가능해진 빌드를 지우고 확인을 누르면 이유와 함께 채점됩니다.",
         "‘직접 입력’으로 바꾸면 내가 본 건물·유닛을 시각별로 넣어 상대 빌드를 추려 볼 수 있습니다.",
         "‘스피드 퀴즈’는 공개된 정보만 보고 제한 시간 안에 빌드를 맞히는 객관식 10문제입니다.",
+        "내 종족을 고르면 그 매치업의 빌드만 나오고, 빌드마다 ‘미리 알아챘다면 / 못 보고 당했다면 / 내가 쓰다 들켰다면’ 팁을 볼 수 있습니다.",
       ],
     },
     {
@@ -107,6 +108,7 @@
         "In Build deduction, scouting info is revealed one piece at a time. Cross out impossible builds, then Check to see why.",
         "Switch to ‘Enter my own’ to log what you saw and narrow down the opponent's build.",
         "Speed quiz is ten multiple-choice questions: name the build from the info shown before time runs out.",
+        "Pick your race to see only that matchup. Each build has tips for scouting it in time, getting hit unscouted, and being scouted yourself.",
       ],
     },
     {

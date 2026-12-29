@@ -17,7 +17,9 @@
   import { generateClues } from "../scout/quiz";
   import { STYLE_LABEL, clock, describeConflict, describeObs, tx } from "../scout/text";
   import type { Observation, ScoutBuild, Where } from "../scout/types";
+  import { myRace } from "../stores/sim";
   import BuildOrder from "./BuildOrder.svelte";
+  import BuildTips from "./BuildTips.svelte";
   import ClueList from "./ClueList.svelte";
   import Icon from "./Icon.svelte";
 
@@ -25,7 +27,8 @@
   let race: Race = "terran";
   let openId: string | null = null;
 
-  $: builds = buildsOf(race);
+  $: builds = buildsOf(race, $myRace);
+  const MY_RACES: { id: Race | "all"; label: string }[] = [{ id: "all", label: "전체" }, ...RACES];
 
   // ── 훈련 시나리오 ─────────────────────────────────────────────
   let secret: ScoutBuild;
@@ -40,7 +43,7 @@
   let mistakes = 0;
 
   function newScenario() {
-    const pool = buildsOf(race);
+    const pool = buildsOf(race, $myRace);
     secret = pool[Math.floor(Math.random() * pool.length)];
     clues = generateClues(secret, pool, Math.random);
     shown = 0;
@@ -49,6 +52,11 @@
     feedback = {};
     mistakes = 0;
     openId = null;
+  }
+
+  function setMyRace(r: Race | "all") {
+    $myRace = r;
+    newScenario();
   }
 
   function setRace(r: Race) {
@@ -147,8 +155,13 @@
       <div class="row">
         <button class="btn" class:on={mode === "train"} aria-pressed={mode === "train"} on:click={() => (mode = "train")}>{$t("훈련 시나리오")}</button>
         <button class="btn" class:on={mode === "manual"} aria-pressed={mode === "manual"} on:click={() => (mode = "manual")}>{$t("직접 입력")}</button>
-        <span class="gap"></span>
-        <span class="sub">{$t("상대 종족")}</span>
+      </div>
+      <div class="row">
+        <span class="sub">{$t("내 종족")}</span>
+        {#each MY_RACES as r}
+          <button class="btn" class:on={$myRace === r.id} aria-pressed={$myRace === r.id} on:click={() => setMyRace(r.id)}>{$t(r.label)}</button>
+        {/each}
+        <span class="sub vs">{$t("상대 종족")}</span>
         {#each RACES as r}
           <button class="btn" class:on={race === r.id} aria-pressed={race === r.id} on:click={() => setRace(r.id)}>{$t(r.label)}</button>
         {/each}
@@ -164,9 +177,9 @@
           {#if solved}
             <div class="solved" role="status">
               <strong>{$t("정답")}: {$tx(secret.name)}</strong>
-              <p>{$tx(secret.answer)}</p>
               {#if !auto}<p>{$t("판단 실수")}: {mistakes}</p>{/if}
             </div>
+            <BuildTips build={secret} me={$myRace} />
             <button class="btn primary" on:click={newScenario}>{$t("새 시나리오")}</button>
           {:else}
             {#if !checked}
@@ -268,10 +281,10 @@
                 <p class="why"><time>{clock(why.obs.t)}</time> {$describeObs(why.obs)} → {$describeConflict(why.obs, why.conflict)}</p>
               {/if}
               <button class="more" aria-expanded={openId === b.id} on:click={() => (openId = openId === b.id ? null : b.id)}>
-                {openId === b.id ? $t("접기") : $t("빌드 순서 보기")}
+                {openId === b.id ? $t("접기") : $t("팁과 빌드 순서 보기")}
               </button>
               {#if openId === b.id}
-                <p class="ans"><b>{$t("대응")}</b> {$tx(b.answer)}</p>
+                <BuildTips build={b} me={$myRace} />
                 <BuildOrder build={b} />
               {/if}
             </article>
@@ -298,6 +311,9 @@
   }
   .gap {
     flex: 1;
+  }
+  .vs {
+    margin-left: 16px;
   }
   .cols {
     display: grid;
@@ -486,14 +502,10 @@
     color: var(--s-bad);
   }
   .fb,
-  .why,
-  .ans {
+  .why {
     margin: 0;
     font-size: 12px;
     line-height: 1.5;
-  }
-  .ans {
-    font-size: 13px;
   }
   .fb {
     font-weight: 700;
