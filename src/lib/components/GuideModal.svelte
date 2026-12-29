@@ -45,6 +45,14 @@
       ],
     },
     {
+      h: "정찰 훈련",
+      items: [
+        "상단의 ‘빌드 추론’에서는 정찰 정보가 하나씩 공개됩니다. 불가능해진 빌드를 지우고 확인을 누르면 이유와 함께 채점됩니다.",
+        "‘직접 입력’으로 바꾸면 내가 본 건물·유닛을 시각별로 넣어 상대 빌드를 추려 볼 수 있습니다.",
+        "‘스피드 퀴즈’는 공개된 정보만 보고 제한 시간 안에 빌드를 맞히는 객관식 10문제입니다.",
+      ],
+    },
+    {
       h: "공유·설정",
       items: [
         "빌드 내보내기/가져오기로 빌드를 코드로 주고받습니다.",
@@ -91,6 +99,14 @@
       items: [
         "Hover the timeline to see that moment's resources/supply, and the top bar shows both sides' economy summary (workers, income/min, army, supply).",
         "Red error markers appear when a resource goes negative; warning markers when tech prerequisites are missing.",
+      ],
+    },
+    {
+      h: "Scouting practice",
+      items: [
+        "In Build deduction, scouting info is revealed one piece at a time. Cross out impossible builds, then Check to see why.",
+        "Switch to ‘Enter my own’ to log what you saw and narrow down the opponent's build.",
+        "Speed quiz is ten multiple-choice questions: name the build from the info shown before time runs out.",
       ],
     },
     {

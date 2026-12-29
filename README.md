@@ -16,6 +16,7 @@ patch-versioned data.
 - Production scheduling: building slots, reactor 2-slot, warp-in, Zerg larva pool, queen inject
 - Supply consumed at order time; Zerg drones consumed when morphing into buildings
 - Tech-prerequisite warnings, resource-shortage markers, idle-building highlight
+- Scouting practice: deduce the opponent build clue by clue, plus a timed multiple-choice quiz (30 builds)
 - Build share codes, custom patch editor, dark mode, UI scale, Korean / English
 
 ## Develop
@@ -37,6 +38,13 @@ Each balance patch is one file under `src/lib/data/patches/`. A new patch
 deep-merges and validates via zod into the engine's `PatchData`. Harvest rates,
 costs, supply, build times, larva, warp — all editable at runtime in the custom
 patch editor.
+
+## Scouting build library
+
+`src/lib/scout/builds.ts` holds the opponent builds used by Build deduction and
+Speed quiz. Each entry links its source and lists start times in a one-line format
+(`0:35 barracks@proxy, 4:21 barracks*2`). Tests check that every build follows the
+tech tree and can be told apart from the others, so adding one is a single entry.
 
 ## License
 
