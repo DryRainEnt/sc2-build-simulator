@@ -1,7 +1,7 @@
 {
   "version": "5.0.16b",
   "extends": "5.0.16a",
-  "name": "5.0.16b (최신)",
+  "name": "5.0.16b 핫픽스",
   "source": "https://news.blizzard.com/en-us/article/24291949/starcraft-ii-5-0-16b-hotfix-patch-notes",
   "notes": "2차 핫픽스. 저그 대응용 테란/프로토스 조정. 사령부 400→300, 행성 요새 150/150→250/150, 유령 보급 3→2. 미반영: 관문↔차원관문 변환 4s 통일, 관문 워프연구 감소 40→50%, 거신·사도 공격력, 분열기 사거리.",
   "units": {

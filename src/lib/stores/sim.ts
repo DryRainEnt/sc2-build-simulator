@@ -10,7 +10,7 @@ import { simulate } from "../engine/simulate";
 import { DEFAULT_PATCH, REGISTRY, getPatchById } from "../data/registry";
 
 // localStorage 영속화 헬퍼 (없는 환경/오류는 안전 무시)
-function loadLS<T>(key: string, fallback: T): T {
+export function loadLS<T>(key: string, fallback: T): T {
   try {
     const s = localStorage.getItem(key);
     return s ? (JSON.parse(s) as T) : fallback;
@@ -18,7 +18,7 @@ function loadLS<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-function persist<T>(store: { subscribe: (fn: (v: T) => void) => unknown }, key: string): void {
+export function persist<T>(store: { subscribe: (fn: (v: T) => void) => unknown }, key: string): void {
   store.subscribe((v) => {
     try {
       localStorage.setItem(key, JSON.stringify(v));
@@ -30,6 +30,8 @@ function persist<T>(store: { subscribe: (fn: (v: T) => void) => unknown }, key: 
 
 export type TabId = "unit" | "building" | "upgrade" | "action";
 export type Side = "left" | "right";
+/** 화면 모드: 빌드 시뮬레이터 / 빌드 추론 훈련 / 스피드 퀴즈. */
+export type AppMode = "sim" | "deduce" | "quiz";
 
 export interface FactionState {
   race: Race;
@@ -40,6 +42,26 @@ export interface FactionState {
 function emptyFaction(race: Race): FactionState {
   return { race, events: [], activeTab: "unit" };
 }
+
+// ── 화면 모드 (주소 #deduce / #quiz 로 바로 열기·공유 가능) ──────────────
+function modeFromHash(): AppMode {
+  const h = typeof location === "undefined" ? "" : location.hash.slice(1);
+  return h === "deduce" || h === "quiz" ? h : "sim";
+}
+export const appMode = writable<AppMode>(modeFromHash());
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", () => appMode.set(modeFromHash()));
+}
+export function setMode(m: AppMode): void {
+  if (m === "sim") {
+    history.pushState(null, "", location.pathname + location.search);
+    appMode.set("sim");
+  } else location.hash = m;
+}
+
+/** 정찰 훈련에서 내 종족 (추론/퀴즈 공유). localStorage 영속. */
+export const myRace = writable<Race | "all">(loadLS<Race | "all">("scbs-my-race", "all"));
+persist(myRace, "scbs-my-race");
 
 // ── 스토어 ─────────────────────────────────────────────────────────────
 // 앱 기본 패치는 최신(정렬상 마지막). 테스트는 LOTV_PATCH(5.0.14) 별도 사용.

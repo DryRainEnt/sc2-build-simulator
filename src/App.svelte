@@ -4,30 +4,38 @@
   import TimeArea from "./lib/components/TimeArea.svelte";
   import TimelineStats from "./lib/components/TimelineStats.svelte";
   import StatusBar from "./lib/components/StatusBar.svelte";
-  import { displaySettings } from "./lib/stores/sim";
+  import ScoutDeduce from "./lib/components/ScoutDeduce.svelte";
+  import ScoutQuiz from "./lib/components/ScoutQuiz.svelte";
+  import { appMode, displaySettings } from "./lib/stores/sim";
 </script>
 
 <div class="app" class:dark={$displaySettings.dark} style="zoom: {($displaySettings.scale ?? 100) / 100}">
   <TopBar />
 
-  <div class="sim">
-    <aside class="tabcol">
-      <TabPanel side="left" />
-    </aside>
+  {#if $appMode === "deduce"}
+    <ScoutDeduce />
+  {:else if $appMode === "quiz"}
+    <ScoutQuiz />
+  {:else}
+    <div class="sim">
+      <aside class="tabcol">
+        <TabPanel side="left" />
+      </aside>
 
-    <div class="timecol">
-      <TimelineStats />
-      <div class="timescroll">
-        <TimeArea />
+      <div class="timecol">
+        <TimelineStats />
+        <div class="timescroll">
+          <TimeArea />
+        </div>
       </div>
+
+      <aside class="tabcol">
+        <TabPanel side="right" />
+      </aside>
     </div>
 
-    <aside class="tabcol">
-      <TabPanel side="right" />
-    </aside>
-  </div>
-
-  <StatusBar />
+    <StatusBar />
+  {/if}
 </div>
 
 <style>

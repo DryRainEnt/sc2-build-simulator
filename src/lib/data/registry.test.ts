@@ -104,31 +104,63 @@ describe("패치 레지스트리 — 실데이터 로드", () => {
     expect(DEFAULT_PATCH.units.scv.isWorker).toBe(true);
   });
 
-  it("최신 기본 패치는 5.0.16b (핫픽스 체인 최상단)", () => {
-    // 정렬상 최신이 기본값: 5.0.14 < 5.0.16 < 5.0.16a < 5.0.16b
-    expect(DEFAULT_PATCH.id).toBe("5.0.16b");
+  it("최신 기본 패치는 5.0.17 (12일꾼 롤백)", () => {
+    expect(DEFAULT_PATCH.id).toBe("5.0.17");
+    expect(DEFAULT_PATCH.start).toEqual({ minerals: 50, gas: 0, workers: 12 });
+    expect(DEFAULT_PATCH.larva).toEqual({ spawnSeconds: 10.7, perBase: 3 });
+    expect(DEFAULT_PATCH.warpInSeconds).toBe(3.6);
+    const u = DEFAULT_PATCH.units;
+    expect(u.command_center).toMatchObject({ minerals: 400, supplyProvided: 15 });
+    expect(u.orbital_command.supplyProvided).toBe(15);
+    expect(u.planetary_fortress).toMatchObject({ minerals: 150, gas: 150, supplyProvided: 15 });
+    expect(u.hatchery).toMatchObject({ minerals: 275, supplyProvided: 6 });
+    expect(u.lair.supplyProvided).toBe(6);
+    expect(u.hive.supplyProvided).toBe(6);
+    expect(u.reaper.buildTime).toBe(32);
+    expect(u.adept).toMatchObject({ buildTime: 30, warpCooldown: 20 });
+    expect(u.zealot.warpCooldown).toBe(20);
+    expect(u.stalker.warpCooldown).toBe(23);
+    expect(u.sentry.warpCooldown).toBe(23);
+    expect(u.high_templar.warpCooldown).toBe(32);
+    expect(u.dark_templar.warpCooldown).toBe(32);
+    expect(u.ground_carapace_1).toMatchObject({ minerals: 150, gas: 150 });
+    expect(u.ground_carapace_2).toMatchObject({ minerals: 200, gas: 200 });
+    expect(u.ground_carapace_3).toMatchObject({ minerals: 250, gas: 250 });
+    expect(u.microbial_shroud).toMatchObject({ minerals: 150, gas: 150, buildTime: 79 });
+    // 5.0.17 노트에 언급 없는 값은 5.0.16b 유지
+    expect(u.high_templar.buildTime).toBe(40);
+    expect(u.ghost.supply).toBe(2);
+  });
+
+  it("5.0.16b 는 핫픽스 체인을 누적 상속한다", () => {
+    const p = getPatchById("5.0.16b");
+    expect(p.id).toBe("5.0.16b");
     // 시작 일꾼 12→8, 나머지 시작조건은 5.0.14 상속
-    expect(DEFAULT_PATCH.start.workers).toBe(8);
-    expect(DEFAULT_PATCH.start.minerals).toBe(50);
+    expect(p.start.workers).toBe(8);
+    expect(p.start.minerals).toBe(50);
     // 5.0.16: 본진 인구 13, 부화장 300/4
-    expect(DEFAULT_PATCH.units.command_center.supplyProvided).toBe(13);
-    expect(DEFAULT_PATCH.units.hatchery.supplyProvided).toBe(4);
-    expect(DEFAULT_PATCH.units.hatchery.minerals).toBe(300);
+    expect(p.units.command_center.supplyProvided).toBe(13);
+    expect(p.units.hatchery.supplyProvided).toBe(4);
+    expect(p.units.hatchery.minerals).toBe(300);
     expect(getPatchById("5.0.14").units.hatchery.minerals).toBe(275); // 5.0.14는 275
     // 1차 핫픽스(5.0.16a) 생산시간 오버라이드 → 5.0.16b가 상속
-    expect(DEFAULT_PATCH.units.reaper.buildTime).toBe(34);
-    expect(DEFAULT_PATCH.units.adept.buildTime).toBe(33);
-    expect(DEFAULT_PATCH.units.high_templar.buildTime).toBe(40);
-    expect(DEFAULT_PATCH.units.dark_templar.buildTime).toBe(40);
+    expect(p.units.reaper.buildTime).toBe(34);
+    expect(p.units.adept.buildTime).toBe(33);
+    expect(p.units.high_templar.buildTime).toBe(40);
+    expect(p.units.dark_templar.buildTime).toBe(40);
     // 2차 핫픽스(5.0.16b): 사령부 300, 행성요새 250, 유령 보급 2
-    expect(DEFAULT_PATCH.units.command_center.minerals).toBe(300);
-    expect(DEFAULT_PATCH.units.planetary_fortress.minerals).toBe(250);
-    expect(DEFAULT_PATCH.units.ghost.supply).toBe(2);
+    expect(p.units.command_center.minerals).toBe(300);
+    expect(p.units.planetary_fortress.minerals).toBe(250);
+    expect(p.units.ghost.supply).toBe(2);
     // 애벌레 9.9(1차 핫픽스), 초기 5.0.16은 9.5
-    expect(DEFAULT_PATCH.larva?.spawnSeconds).toBe(9.9);
+    expect(p.larva?.spawnSeconds).toBe(9.9);
     expect(getPatchById("5.0.16").larva?.spawnSeconds).toBe(9.5);
+    // 워프인 4초 통일 + 쿨다운
+    expect(p.warpInSeconds).toBe(4);
+    expect(p.units.stalker.warpCooldown).toBe(22);
+    expect(p.units.dark_templar.warpCooldown).toBe(35);
     // 손대지 않은 값은 상속 유지
-    expect(DEFAULT_PATCH.units.marine.buildTime).toBe(18);
+    expect(p.units.marine.buildTime).toBe(18);
     // 5.0.14도 여전히 선택 가능(일꾼 12)
     expect(getPatchById("5.0.14").start.workers).toBe(12);
   });
@@ -165,7 +197,7 @@ describe("패치 레지스트리 — 실데이터 로드", () => {
     // 프로토스 스팟 (Liquipedia LotV)
     expect(m.carrier).toMatchObject({ minerals: 350, gas: 250, supply: 6, buildTime: 64 });
     expect(m.stalker.requires).toEqual(["cybernetics_core"]);
-    expect(m.nexus.supplyProvided).toBe(13); // 5.0.16
+    expect(m.nexus.supplyProvided).toBe(15); // 5.0.17
     // 저그 스팟 + 변태 관계
     expect(m.ultralisk).toMatchObject({ minerals: 275, gas: 200, supply: 6 });
     expect(m.baneling.morphedFrom).toBe("zergling");

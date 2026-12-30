@@ -13,9 +13,9 @@ body {
 }
 
 /* ── 다크 모드 ──────────────────────────────────────────────────────────
-   Svelte 스코프 스타일은 해시를 두 번 붙여 특정도 (0,3,0)이 된다.
-   그래서 하위 요소 오버라이드는 `.app.dark.dark` 접두(=클래스 3개)로 특정도를
-   (0,4,0)+ 로 올려 스코프 스타일을 확실히 이기게 한다. */
+   Svelte 스코프 스타일은 해시가 여러 번 붙어 특정도가 (0,4,0)까지 올라간다.
+   그래서 하위 요소 오버라이드는 `.app.dark.dark.dark` 접두(=클래스 4개)로 특정도를
+   (0,5,0)+ 로 올려 스코프 스타일을 확실히 이기게 한다. */
 .app.dark {
   background: #14141a;
   color: #e5e7eb;
@@ -23,219 +23,328 @@ body {
 }
 
 /* 구조/경계 */
-.app.dark.dark .sim,
-.app.dark.dark .tabcol {
+.app.dark.dark.dark .sim,
+.app.dark.dark.dark .tabcol {
   border-color: #34343f;
 }
 
 /* 상단바 */
-.app.dark.dark .patch-select {
+.app.dark.dark.dark .patch-select {
   background: #182430;
   border-color: #274156;
 }
-.app.dark.dark .patch-select label {
+.app.dark.dark.dark .patch-select label {
   color: #cde7f5;
 }
-.app.dark.dark .menu {
+.app.dark.dark.dark .modes {
+  border-color: #4b5563;
+}
+.app.dark.dark.dark .modes button {
+  background: #262631;
+  color: #cbd5e1;
+  border-color: #3a3a44;
+}
+.app.dark.dark.dark .modes button.active {
+  background: #e2e8f0;
+  color: #14141a;
+}
+.app.dark.dark.dark .menu {
   background: #1d2411;
   border-color: #3c4a1e;
 }
-.app.dark.dark .menu button {
+.app.dark.dark.dark .menu button {
   background: #262631;
   border-color: #3a3a44;
   color: #dbe4c8;
 }
-.app.dark.dark .menu button:hover {
+.app.dark.dark.dark .menu button:hover {
   background: #33333f;
 }
-.app.dark.dark select {
+.app.dark.dark.dark select {
   background: #1b1b22;
   color: #e5e7eb;
   border-color: #3a3a44;
 }
 
 /* 진영 패널 (색 정체성 유지하되 어둡게) */
-.app.dark.dark .panel.left {
+.app.dark.dark.dark .panel.left {
   background: #221d38;
 }
-.app.dark.dark .panel.right {
+.app.dark.dark.dark .panel.right {
   background: #2f2708;
 }
-.app.dark.dark .tabs button {
+.app.dark.dark.dark .tabs button {
   background: #262631;
   border-color: #3a3a44;
   color: #dbe4e8;
 }
-.app.dark.dark .tabs button.active {
+.app.dark.dark.dark .tabs button.active {
   background: #3a3a48;
   box-shadow: 0 0 0 2px #ffffff33 inset;
 }
-.app.dark.dark .iconcell,
-.app.dark.dark .cell {
+.app.dark.dark.dark .iconcell,
+.app.dark.dark.dark .cell {
   background: #262631;
   border-color: #3a3a44;
 }
-.app.dark.dark .iconcell:hover,
-.app.dark.dark .cell:hover {
+.app.dark.dark.dark .iconcell:hover,
+.app.dark.dark.dark .cell:hover {
   background: #374151;
   border-color: #64748b;
 }
-.app.dark.dark .hint,
-.app.dark.dark .empty {
+.app.dark.dark.dark .hint,
+.app.dark.dark.dark .empty {
   color: #9ca3af;
 }
-.app.dark.dark .hint.sel {
+.app.dark.dark.dark .hint.sel {
   color: #93c5fd;
 }
 
 /* 하단 상태표시줄 */
-.app.dark.dark .statusbar {
+.app.dark.dark.dark .statusbar {
   background: #17171d;
   border-top-color: #34343f;
   color: #9ca3af;
 }
-.app.dark.dark .statusbar .guide-btn {
+.app.dark.dark.dark .statusbar .guide-btn {
   background: #262631;
   border-color: #4b5563;
   color: #dbe4e8;
 }
-.app.dark.dark .statusbar .guide-btn:hover {
+.app.dark.dark.dark .statusbar .guide-btn:hover {
   background: #1e3a8a;
   color: #dbeafe;
 }
 
 /* 사용 가이드 모달 */
-.app.dark.dark .guide-modal {
+.app.dark.dark.dark .guide-modal {
   background: #22222b;
   color: #e5e7eb;
 }
-.app.dark.dark .guide-modal header,
-.app.dark.dark .guide-modal .foot {
+.app.dark.dark.dark .guide-modal header,
+.app.dark.dark.dark .guide-modal .foot {
   border-color: #34343f;
 }
-.app.dark.dark .guide-modal li {
+.app.dark.dark.dark .guide-modal li {
   color: #cbd5e1;
 }
-.app.dark.dark .guide-modal .x {
+.app.dark.dark.dark .guide-modal .x {
   color: #9ca3af;
 }
 
 /* 경제 요약 바 */
-.app.dark.dark .statsbar {
+.app.dark.dark.dark .statsbar {
   background: #1b1b22;
   border-bottom-color: #34343f;
   color: #e5e7eb;
 }
-.app.dark.dark .statsbar .mid {
+.app.dark.dark.dark .statsbar .mid {
   background: #23232b;
   color: #cbd5e1;
 }
-.app.dark.dark .statsbar .stat em,
-.app.dark.dark .statsbar .stat .lbl {
+.app.dark.dark.dark .statsbar .stat em,
+.app.dark.dark.dark .statsbar .stat .lbl {
   color: #9ca3af;
 }
 
 /* 타임라인 */
-.app.dark.dark .timearea {
+.app.dark.dark.dark .timearea {
   background: #17171d;
 }
-.app.dark.dark .axis {
+.app.dark.dark.dark .axis {
   background: #4b5563;
 }
-.app.dark.dark .tick {
+.app.dark.dark.dark .tick {
   border-top-color: #313742;
 }
-.app.dark.dark .tick-label {
+.app.dark.dark.dark .tick-label {
   background: #17171d;
   color: #9ca3af;
 }
-.app.dark.dark .readout {
+.app.dark.dark.dark .readout {
   background: #262633ee;
   color: #e5e7eb;
 }
-.app.dark.dark .readout.hover {
+.app.dark.dark.dark .readout.hover {
   background: #1e3a8a;
   color: #dbeafe;
 }
-.app.dark.dark .marker-dot,
-.app.dark.dark .prod-icon,
-.app.dark.dark .track-head {
+.app.dark.dark.dark .marker-dot,
+.app.dark.dark.dark .prod-icon,
+.app.dark.dark.dark .track-head {
   background: #262631;
   border-color: #4b5563;
   color: #e5e7eb;
 }
-.app.dark.dark .prod-icon:hover,
-.app.dark.dark .track-head:hover {
+.app.dark.dark.dark .prod-icon:hover,
+.app.dark.dark.dark .track-head:hover {
   background: #374151;
 }
-.app.dark.dark .prod-stem {
+.app.dark.dark.dark .prod-stem {
   background: #6b7280;
 }
 
 /* 다이얼로그 (표시설정/코드) */
-.app.dark.dark .dialog {
+.app.dark.dark.dark .dialog {
   background: #22222b;
   color: #e5e7eb;
 }
-.app.dark.dark .dialog h3 {
+.app.dark.dark.dark .dialog h3 {
   color: #f3f4f6;
 }
-.app.dark.dark .dialog .desc,
-.app.dark.dark .dialog .settings label {
+.app.dark.dark.dark .dialog .desc,
+.app.dark.dark.dark .dialog .settings label {
   color: #cbd5e1;
 }
-.app.dark.dark .dialog textarea,
-.app.dark.dark .dialog input,
-.app.dark.dark .dialog select {
+.app.dark.dark.dark .dialog textarea,
+.app.dark.dark.dark .dialog input,
+.app.dark.dark.dark .dialog select {
   background: #16161c;
   color: #e5e7eb;
   border-color: #3a3a44;
 }
-.app.dark.dark .settings hr {
+.app.dark.dark.dark .settings hr {
   border-top-color: #3a3a44;
 }
-.app.dark.dark .actions button {
+.app.dark.dark.dark .actions button {
   background: #2a2a33;
   color: #e5e7eb;
   border-color: #3a3a44;
 }
-.app.dark.dark .actions .primary,
-.app.dark.dark .dialog .primary {
+.app.dark.dark.dark .actions .primary,
+.app.dark.dark.dark .dialog .primary {
   background: #2563eb;
   color: #fff;
   border-color: #2563eb;
 }
 
 /* 커스텀 패치 편집기 */
-.app.dark.dark .editor {
+.app.dark.dark.dark .editor {
   background: #1c1c23;
   color: #e5e7eb;
 }
-.app.dark.dark .editor header {
+.app.dark.dark.dark .editor header {
   border-bottom-color: #34343f;
 }
-.app.dark.dark .editor fieldset {
+.app.dark.dark.dark .editor fieldset {
   border-color: #34343f;
 }
-.app.dark.dark .editor input {
+.app.dark.dark.dark .editor input {
   background: #16161c;
   color: #e5e7eb;
   border-color: #3a3a44;
 }
-.app.dark.dark .editor thead th {
+.app.dark.dark.dark .editor thead th {
   background: #262631;
   color: #e5e7eb;
 }
-.app.dark.dark .editor th,
-.app.dark.dark .editor td {
+.app.dark.dark.dark .editor th,
+.app.dark.dark.dark .editor td {
   border-color: #2b2b34;
 }
-.app.dark.dark .editor header button {
+.app.dark.dark.dark .editor header button {
   background: #2a2a33;
   color: #e5e7eb;
   border-color: #3a3a44;
 }
-.app.dark.dark .editor header .primary {
+.app.dark.dark.dark .editor header .primary {
   background: #2563eb;
   color: #fff;
+}
+
+/* ── 정찰 훈련 화면 (빌드 추론 / 스피드 퀴즈) 공용 ─────────────────────── */
+.scout {
+  --s-bg: #f4f4f5;
+  --s-card: #ffffff;
+  --s-text: #1e293b;
+  --s-sub: #5b6779;
+  --s-line: #d4d4d8;
+  --s-accent: #1d4ed8;
+  --s-ok: #15803d;
+  --s-ok-bg: #dcfce7;
+  --s-bad: #b91c1c;
+  --s-bad-bg: #fee2e2;
+  --s-warn: #a16207;
+  --s-warn-bg: #fef3c7;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 2px solid var(--s-line);
+  background: var(--s-bg);
+  color: var(--s-text);
+  padding: 16px;
+}
+.app.dark .scout {
+  --s-bg: #14141a;
+  --s-card: #22222b;
+  --s-text: #e5e7eb;
+  --s-sub: #a3adba;
+  --s-line: #3a3a44;
+  --s-accent: #93c5fd;
+  --s-ok: #86efac;
+  --s-ok-bg: #14321f;
+  --s-bad: #fca5a5;
+  --s-bad-bg: #3b1a1a;
+  --s-warn: #fcd34d;
+  --s-warn-bg: #3a2d0c;
+}
+.scout h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.scout h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.scout .sub {
+  margin: 0;
+  color: var(--s-sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.scout .box {
+  background: var(--s-card);
+  border: 1px solid var(--s-line);
+  border-radius: 8px;
+  padding: 14px;
+}
+.scout .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.scout .btn {
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid var(--s-line);
+  border-radius: 6px;
+  background: var(--s-card);
+  color: var(--s-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scout .btn:hover:not(:disabled) {
+  border-color: var(--s-accent);
+}
+.scout .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.scout .btn.on {
+  border-color: var(--s-accent);
+  box-shadow: inset 0 0 0 1px var(--s-accent);
+  color: var(--s-accent);
+}
+.scout .btn.primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.scout button:focus-visible,
+.scout input:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 2px;
 }

@@ -36,7 +36,7 @@ export interface UnitDef {
   morphedFrom?: string;
   /** 애벌레 소모량 (라바 유닛 기본 1, 저글링=0.5[라바1당 2마리]). */
   larvaCost?: number;
-  /** 차원관문 워프 쿨다운(초). 없으면 buildTime (5.0.16 관문 생산시간과 동일). */
+  /** 차원관문 워프 쿨다운(초). 없으면 buildTime. */
   warpCooldown?: number;
   /** 게임 시작 시 보유 개수 (예: 종족별 본진 건물 1). 테크 게이팅 시드용. */
   startCount?: number;
@@ -97,7 +97,7 @@ export interface PatchData {
   warpInSeconds?: number;
   /** 저그 애벌레 설정 (없으면 엔진 기본값). */
   larva?: {
-    /** 애벌레 1개 생성 주기(초). 예: 5.0.16 = 9.9. */
+    /** 애벌레 1개 생성 주기(초). 예: 5.0.17 = 10.7. */
     spawnSeconds: number;
     /** 기지(부화장/둥지/군락)당 최대 애벌레. 보통 3. */
     perBase: number;

@@ -8,6 +8,9 @@
     encodePatch,
     importPatchCode,
     displaySettings,
+    appMode,
+    setMode,
+    type AppMode,
   } from "../stores/sim";
   import CustomPatchEditor from "./CustomPatchEditor.svelte";
   import { t, lang } from "../i18n";
@@ -19,6 +22,12 @@
     patch.set(findPatch((e.target as HTMLSelectElement).value));
   }
 
+  const modes: { id: AppMode; label: string }[] = [
+    { id: "sim", label: "빌드 시뮬레이터" },
+    { id: "deduce", label: "빌드 추론" },
+    { id: "quiz", label: "스피드 퀴즈" },
+  ];
+
   const menu = [
     { id: "new-patch", label: "커스텀 패치 작성" },
     { id: "export-patch", label: "패치 내보내기" },
@@ -27,6 +36,9 @@
     { id: "import-build", label: "빌드 가져오기" },
     { id: "display", label: "표시 설정" },
   ];
+
+  // 훈련 화면에서는 시뮬레이터 전용 메뉴를 숨긴다.
+  $: visibleMenu = $appMode === "sim" ? menu : menu.filter((m) => m.id === "display");
 
   // 코드 모달(내보내기/가져오기 · 빌드/패치 공용)
   let codeModal: { mode: "export" | "import"; kind: "build" | "patch" } | null = null;
@@ -77,6 +89,13 @@
 </script>
 
 <header class="topbar">
+  <nav class="modes" aria-label={$t("화면 전환")}>
+    {#each modes as m}
+      <button type="button" class:active={$appMode === m.id} aria-current={$appMode === m.id ? "page" : undefined} on:click={() => setMode(m.id)}>{$t(m.label)}</button>
+    {/each}
+  </nav>
+
+  {#if $appMode === "sim"}
   <div class="patch-select">
     <label>
       <span>{$t("패치")}</span>
@@ -87,9 +106,10 @@
       </select>
     </label>
   </div>
+  {/if}
 
   <nav class="menu">
-    {#each menu as m}
+    {#each visibleMenu as m}
       <button type="button" on:click={() => onMenu(m.id)}>{$t(m.label)}</button>
     {/each}
   </nav>
@@ -169,6 +189,29 @@
     gap: 10px;
     padding: 8px;
     align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .modes {
+    display: flex;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .modes button {
+    border: none;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+  }
+  .modes button + button {
+    border-left: 1px solid #cbd5e1;
+  }
+  .modes button.active {
+    background: #334155;
+    color: #fff;
   }
   .patch-select {
     display: flex;
