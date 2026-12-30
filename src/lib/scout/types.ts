@@ -44,4 +44,12 @@ export interface Observation {
   op: "atLeast" | "exactly";
   n: number;
   where: Where;
+  /** 건물 상태. done = 완성된 것 n개, wip = 건설 중인 것 n개. 없으면 착공 여부만 본다. */
+  state?: "done" | "wip";
+}
+
+/** 한 번의 정찰 장면: t초에 시야에 들어온 것들. 여기 없는 것은 "없음"이 아니라 "못 봄"이다. */
+export interface Snapshot {
+  t: number;
+  obs: Observation[];
 }

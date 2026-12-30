@@ -47,9 +47,10 @@
     {
       h: "정찰 훈련",
       items: [
-        "상단의 ‘빌드 추론’에서는 정찰 정보가 하나씩 공개됩니다. 불가능해진 빌드를 지우고 확인을 누르면 이유와 함께 채점됩니다.",
+        "상단의 ‘빌드 추론’에서는 정찰할 때마다 그 시각에 눈에 띈 건물·유닛 일부가 공개됩니다. 불가능해진 빌드를 지우고 확인을 누르면 이유와 함께 채점됩니다.",
         "‘직접 입력’으로 바꾸면 내가 본 건물·유닛을 시각별로 넣어 상대 빌드를 추려 볼 수 있습니다.",
-        "‘스피드 퀴즈’는 공개된 정보만 보고 제한 시간 안에 빌드를 맞히는 객관식 10문제입니다.",
+        "‘스피드 퀴즈’는 언뜻 본 장면 하나만 보고 제한 시간 안에 빌드를 맞히는 객관식 10문제입니다.",
+        "장면에 안 보이는 것은 ‘없음’이 아니라 ‘못 봄’입니다. ×숫자는 눈에 띈 개수이고, 점선 테두리는 건설 중이라는 뜻입니다.",
         "내 종족을 고르면 그 매치업의 빌드만 나오고, 빌드마다 ‘미리 알아챘다면 / 못 보고 당했다면 / 내가 쓰다 들켰다면’ 팁을 볼 수 있습니다.",
       ],
     },
@@ -105,9 +106,10 @@
     {
       h: "Scouting practice",
       items: [
-        "In Build deduction, scouting info is revealed one piece at a time. Cross out impossible builds, then Check to see why.",
+        "In Build deduction, each scout reveals only some of the buildings and units they have at that moment. Cross out impossible builds, then Check to see why.",
         "Switch to ‘Enter my own’ to log what you saw and narrow down the opponent's build.",
-        "Speed quiz is ten multiple-choice questions: name the build from the info shown before time runs out.",
+        "Speed quiz is ten multiple-choice questions: name the build from a single glimpse before time runs out.",
+        "Anything missing from a scene is unseen, not absent. ×N is how many you spotted; a dashed outline means still under construction.",
         "Pick your race to see only that matchup. Each build has tips for scouting it in time, getting hit unscouted, and being scouted yourself.",
       ],
     },

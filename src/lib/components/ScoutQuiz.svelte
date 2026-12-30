@@ -6,12 +6,12 @@
   import type { Race } from "../engine/types";
   import { buildsOf } from "../scout/builds";
   import { eliminatedBy } from "../scout/deduce";
-  import { LEVELS, QUESTIONS, makeQuiz, scoreFor, type Difficulty, type Question } from "../scout/quiz";
+  import { LEVELS, QUESTIONS, flat, makeQuiz, scoreFor, type Difficulty, type Question } from "../scout/quiz";
   import { clock, describeConflict, describeObs, tx } from "../scout/text";
   import { loadLS, myRace, persist } from "../stores/sim";
   import BuildOrder from "./BuildOrder.svelte";
   import BuildTips from "./BuildTips.svelte";
-  import ClueList from "./ClueList.svelte";
+  import SceneView from "./SceneView.svelte";
 
   type RaceChoice = Race | "all";
   const DIFFS: { id: Difficulty; label: string }[] = [
@@ -124,7 +124,7 @@
   <div class="wrap">
     {#if phase === "setup"}
       <h2>{$t("스피드 퀴즈")}</h2>
-      <p class="sub">{$t("공개된 정찰 정보를 보고 상대 빌드를 맞혀 보세요. 빠를수록, 연속으로 맞힐수록 점수가 높습니다.")}</p>
+      <p class="sub">{$t("어느 시점에 언뜻 본 건물과 유닛만으로 상대 빌드를 맞혀 보세요. 빠를수록, 연속으로 맞힐수록 점수가 높습니다.")}</p>
       <div class="box setup">
         <h3>{$t("내 종족")}</h3>
         <div class="row">
@@ -146,6 +146,7 @@
             </button>
           {/each}
         </div>
+        <p class="sub">{$t("한 번에 눈에 띄는 정도")}: {$t("약")} {Math.round(LEVELS[level].visibility * 100)}%</p>
         {#if LEVELS[level].similar}<p class="sub">{$t("헷갈리는 빌드끼리 묶어 출제")}</p>{/if}
         <div class="row">
           <button class="btn primary" on:click={start}>{$t("시작하기")}</button>
@@ -164,13 +165,14 @@
       </div>
       <div class="bar" class:low={left < 0.3} role="timer" aria-label="{Math.ceil(left * limit)}{$t('초')}"><i style="transform: scaleX({left})"></i></div>
 
-      <div class="box">
-        <ClueList clues={q.clues} />
+      <div class="box scenes">
+        {#each q.snaps as snap}<SceneView {snap} />{/each}
+        <p class="sub">{$t("눈에 띈 것만 표시됩니다. 안 보인다고 없는 것은 아닙니다.")}</p>
       </div>
       <h2>{$t(RACES.find((r) => r.id === q.answer.race)?.label ?? "")} · {$t("상대는 무슨 빌드일까요?")}</h2>
       <div class="choices">
         {#each q.choices as c, i (c.id)}
-          {@const why = chosen !== null ? eliminatedBy(c, q.clues) : null}
+          {@const why = chosen !== null ? eliminatedBy(c, flat(q.snaps)) : null}
           <button
             class="choice"
             class:right={chosen !== null && c.id === q.answer.id}
@@ -234,6 +236,11 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  .scenes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .setup {
     display: flex;

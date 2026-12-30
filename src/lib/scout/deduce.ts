@@ -9,7 +9,7 @@ import type { BuildStep, Observation, ScoutBuild } from "./types";
 // t-tol 에 이미 n개를 넘지 않았어야 통과한다. 빌드 데이터가 끝난 뒤(until)의 일은 모르므로 지우지 않는다.
 
 export const DEFAULT_TOL = 10;
-const TOWN_HALLS: Record<Race, string> = { terran: "command_center", protoss: "nexus", zerg: "hatchery" };
+export const TOWN_HALLS: Record<Race, string> = { terran: "command_center", protoss: "nexus", zerg: "hatchery" };
 /** 상황에 따라 누구나 짓는 건물 — 빌드 판별 근거로 쓰지 않는다. */
 const ADAPTIVE = new Set(["bunker", "missile_turret", "spore_crawler", "spine_crawler", "shield_battery"]);
 /** 어느 빌드든 뽑을 수 있는 기본 유닛 — 원본 기록에 없다고 해서 그 빌드를 지우지 않는다. */
@@ -72,10 +72,35 @@ function timeOfNth(b: ScoutBuild, id: string, where: Observation["where"], n: nu
 export type Conflict =
   | { kind: "never"; n: number } // 이 빌드에는 n개째가 (데이터 범위 안에) 없다
   | { kind: "late"; n: number; at: number } // n개째는 at 에야 나온다
-  | { kind: "early"; n: number; at: number }; // at 에 이미 n개다
+  | { kind: "early"; n: number; at: number } // at 에 이미 n개다
+  | { kind: "finished"; at: number }; // 건설 중이어야 하는데 at 에 이미 완성된다
+
+/** 건설 상태까지 본 건물의 모순. */
+function stateConflict(b: ScoutBuild, o: Observation, tol: number): Conflict | null {
+  const build = units[o.id].buildTime;
+  const starts = b.steps.filter((s) => s.id === o.id && s.where === o.where).flatMap((s) => Array<number>(s.n).fill(s.t));
+  if (o.state === "done") {
+    if (o.t + tol > b.until) return null;
+    const need = o.n - (isTownHall(o.id) && o.where === "home" ? 1 : 0);
+    if (need <= 0 || starts.filter((s) => s + build <= o.t + tol).length >= need) return null;
+    return starts.length < need ? { kind: "never", n: o.n } : { kind: "late", n: o.n, at: starts[need - 1] + build };
+  }
+  if (starts.filter((s) => s <= o.t + tol && s + build > o.t - tol).length >= o.n) return null;
+  if (o.t + tol > b.until) return null; // 기록이 끝난 뒤 새로 짓는 중일 수 있다
+  const later = starts.find((s) => s > o.t + tol);
+  if (later !== undefined) return { kind: "late", n: starts.indexOf(later) + 1, at: later };
+  return starts.length ? { kind: "finished", at: starts[starts.length - 1] + build } : { kind: "never", n: o.n };
+}
 
 /** 관찰과 빌드의 모순. 양립 가능하면 null. */
 export function conflictOf(b: ScoutBuild, o: Observation, tol = DEFAULT_TOL): Conflict | null {
+  // 수비 건물·애드온 등은 누구나 지을 수 있어 장면에는 보여도 판별 근거로 쓰지 않는다.
+  if (!isObservable(o.id)) return null;
+  if (o.state) return stateConflict(b, o, tol);
+  // 마릿수는 같은 빌드라도 조금씩 다르다. 기본 유닛은 나왔는지만, 나머지는 본 수의 절반만 요구한다.
+  if (isUnit(o.id) && o.n > 1) {
+    o = { ...o, n: COMMON_UNITS.has(o.id) ? 1 : Math.ceil(o.n / 2) };
+  }
   if (o.t + tol <= b.until && countAt(b, o.id, o.where, o.t + tol) < o.n) {
     const at = timeOfNth(b, o.id, o.where, o.n);
     if (at === null && COMMON_UNITS.has(o.id)) return null;

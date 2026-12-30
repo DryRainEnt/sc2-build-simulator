@@ -3,7 +3,7 @@ import { DEFAULT_PATCH } from "../data/registry";
 import type { Race } from "../engine/types";
 import { SCOUT_BUILDS, buildsOf, parseSteps } from "./builds";
 import { conflictOf, countAt, remaining, suggestScouting } from "./deduce";
-import { generateClues, makeQuiz, scoreFor, type Difficulty, type Rng } from "./quiz";
+import { makeQuiz, makeScenario, scoreFor, takeSnapshot, type Difficulty, type Rng } from "./quiz";
 import { subject } from "./text";
 import { TIPS } from "./tips";
 import type { Observation } from "./types";
@@ -73,7 +73,7 @@ describe("매치업과 팁", () => {
         for (const q of makeQuiz([pool], "hard", seeded(7))) {
           expect(q.choices).toHaveLength(4);
           expect(q.choices.every((c) => c.race === foe && TIPS[c.id].late[me])).toBe(true);
-          expect(remaining(q.choices, q.clues)).toEqual([q.answer]);
+          expect(remaining(q.choices, q.snaps.flatMap((s) => s.obs))).toEqual([q.answer]);
         }
       }
     expect(buildsOf("terran", "zerg").map((b) => b.id)).not.toContain("t_proxy_marauder");
@@ -119,6 +119,18 @@ describe("추론", () => {
     expect(conflictOf(byId("z_3hatch"), see(90, "zergling", "atLeast", 1))).toMatchObject({ kind: "late" });
   });
 
+  it("건설 중/완성 상태로 시각을 가늠한다", () => {
+    const b = byId("t_111"); // 군수공장 2:08 착공, 43초 → 2:51 완성
+    const at = (t: number, state: "wip" | "done") => conflictOf(b, { ...see(t, "factory", "atLeast", 1), state });
+    expect(at(150, "wip")).toBeNull();
+    expect(at(100, "wip")).toMatchObject({ kind: "late", at: 128 });
+    expect(at(200, "wip")).toMatchObject({ kind: "finished" });
+    expect(at(200, "done")).toBeNull();
+    expect(at(140, "done")).toMatchObject({ kind: "late" });
+    // 수비 건물은 보여도 근거로 쓰지 않는다
+    expect(conflictOf(byId("t_3rax"), see(90, "bunker", "atLeast", 1))).toBeNull();
+  });
+
   it("본진에 병영이 없는데 가스가 있으면 전진 병영만 남는다", () => {
     const left = remaining(buildsOf("terran"), [see(75, "barracks", "exactly", 0), see(75, "refinery", "atLeast", 1)]);
     expect(left.map((b) => b.id).sort()).toEqual(["t_proxy_marauder", "t_proxy_reaper"]);
@@ -135,31 +147,62 @@ describe("추론", () => {
 });
 
 describe("문제 생성", () => {
-  it("모든 빌드에서: 단서는 정답과 모순이 없고, 매번 후보를 줄여 정답만 남긴다", () => {
+  it("정찰 장면: 보인 것만 담고, 실제보다 많이 세지 않으며, 정답과 모순되지 않는다", () => {
+    for (const b of SCOUT_BUILDS)
+      for (let seed = 1; seed <= 30; seed++) {
+        const rng = seeded(seed);
+        const t = 60 + Math.floor(rng() * (b.until - 70));
+        const snap = takeSnapshot(b, t, 0.6, rng);
+        for (const o of snap.obs) {
+          expect(o.t).toBe(t);
+          expect(o.n).toBeLessThanOrEqual(countAt(b, o.id, o.where, t));
+          expect(conflictOf(b, o, 0), `${b.id} ${JSON.stringify(o)}`).toBeNull();
+          // 못 본 것을 "없다"고 말하지 않는다 (직접 본 빈 앞마당만 예외)
+          if (o.op === "exactly") expect(o).toMatchObject({ n: 1, id: { terran: "command_center", protoss: "nexus", zerg: "hatchery" }[b.race] });
+        }
+      }
+  });
+
+  it("추론 시나리오: 시간순이고 매 장면이 후보를 줄이며 정답은 끝까지 남는다", () => {
+    let solved = 0;
+    let total = 0;
     for (const race of RACES)
       for (const answer of buildsOf(race))
         for (let seed = 1; seed <= 25; seed++) {
           const pool = buildsOf(race);
-          const clues = generateClues(answer, pool, seeded(seed));
-          expect(conflictOf(answer, clues[0])).toBeNull();
-          expect(remaining(pool, clues).map((b) => b.id), `${answer.id} #${seed}`).toEqual([answer.id]);
-          expect(clues.map((c) => c.t)).toEqual([...clues.map((c) => c.t)].sort((a, b) => a - b));
+          const snaps = makeScenario(answer, pool, seeded(seed));
+          expect(snaps.length, `${answer.id} #${seed}`).toBeGreaterThan(0);
+          let left = pool;
+          snaps.forEach((s, i) => {
+            if (i) expect(s.t).toBeGreaterThan(snaps[i - 1].t);
+            const next = remaining(left, s.obs);
+            expect(next.length).toBeLessThan(left.length);
+            expect(next).toContain(answer);
+            left = next;
+          });
+          total++;
+          if (left.length === 1) solved++;
         }
+    expect(solved / total).toBeGreaterThan(0.6);
   });
 
-  it("퀴즈: 10문제, 보기 4개, 정답 유일, 정답 빌드 반복 없음", () => {
+  it("퀴즈: 10문제, 보기 4개, 보기 중 정답 유일, 정답 반복 없음, 대부분 한 장면", () => {
+    let two = 0;
+    let all = 0;
     for (const level of ["easy", "normal", "hard"] as Difficulty[])
-      for (let seed = 1; seed <= 10; seed++) {
+      for (let seed = 1; seed <= 20; seed++) {
         const qs = makeQuiz(RACES.map((r) => buildsOf(r)), level, seeded(seed));
         expect(qs).toHaveLength(10);
         expect(new Set(qs.map((q) => q.answer.id)).size).toBe(10);
         for (const q of qs) {
           expect(new Set(q.choices.map((c) => c.id)).size).toBe(4);
           expect(q.choices.every((c) => c.race === q.answer.race)).toBe(true);
-          expect(remaining(q.choices, q.clues).map((b) => b.id)).toEqual([q.answer.id]);
-          expect(q.clues.length).toBeLessThanOrEqual(4);
+          expect(remaining(q.choices, q.snaps.flatMap((s) => s.obs)).map((b) => b.id)).toEqual([q.answer.id]);
+          all++;
+          if (q.snaps.length > 1) two++;
         }
       }
+    expect(two / all).toBeLessThan(0.1);
   });
 
   it("빌드 수보다 문제가 많아도 같은 정답이 연달아 나오지 않는다", () => {
