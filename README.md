@@ -16,7 +16,7 @@ patch-versioned data.
 - Production scheduling: building slots, reactor 2-slot, warp-in, Zerg larva pool, queen inject
 - Supply consumed at order time; Zerg drones consumed when morphing into buildings
 - Tech-prerequisite warnings, resource-shortage markers, idle-building highlight
-- Scouting practice: deduce the opponent build clue by clue, plus a timed multiple-choice quiz (30 builds)
+- Scouting practice: deduce the opponent build from partial scouting scenes, plus a timed multiple-choice quiz (30 builds)
 - Build share codes, custom patch editor, dark mode, UI scale, Korean / English
 
 ## Develop

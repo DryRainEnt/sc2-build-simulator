@@ -14,14 +14,15 @@
     remaining,
     suggestScouting,
   } from "../scout/deduce";
-  import { generateClues } from "../scout/quiz";
+  import { flat, makeScenario } from "../scout/quiz";
   import { STYLE_LABEL, clock, describeConflict, describeObs, tx } from "../scout/text";
-  import type { Observation, ScoutBuild, Where } from "../scout/types";
+  import type { Observation, ScoutBuild, Snapshot, Where } from "../scout/types";
   import { myRace } from "../stores/sim";
   import BuildOrder from "./BuildOrder.svelte";
   import BuildTips from "./BuildTips.svelte";
   import ClueList from "./ClueList.svelte";
   import Icon from "./Icon.svelte";
+  import SceneView from "./SceneView.svelte";
 
   let mode: "train" | "manual" = "train";
   let race: Race = "terran";
@@ -32,8 +33,10 @@
 
   // ── 훈련 시나리오 ─────────────────────────────────────────────
   let secret: ScoutBuild;
-  let clues: Observation[] = [];
+  let snaps: Snapshot[] = [];
   let shown = 0;
+  /** 장면을 다 보고도 후보가 여럿 남아 정답을 열어 본 경우. */
+  let revealed = false;
   let auto = false;
   /** 사용자가 지운 빌드 (자동 모드에서는 쓰지 않음). */
   let struck = new Set<string>();
@@ -45,8 +48,9 @@
   function newScenario() {
     const pool = buildsOf(race, $myRace);
     secret = pool[Math.floor(Math.random() * pool.length)];
-    clues = generateClues(secret, pool, Math.random);
+    snaps = makeScenario(secret, pool, Math.random);
     shown = 0;
+    revealed = false;
     struck = new Set();
     checked = true;
     feedback = {};
@@ -73,7 +77,7 @@
   }
 
   function syncStruck() {
-    const alive = new Set(remaining(builds, clues.slice(0, shown)).map((b) => b.id));
+    const alive = new Set(remaining(builds, flat(snaps.slice(0, shown))).map((b) => b.id));
     struck = new Set(builds.filter((b) => !alive.has(b.id)).map((b) => b.id));
     checked = true;
   }
@@ -83,8 +87,8 @@
   }
 
   function check() {
-    const before = new Set(remaining(builds, clues.slice(0, shown - 1)).map((b) => b.id));
-    const alive = new Set(remaining(builds, clues.slice(0, shown)).map((b) => b.id));
+    const before = new Set(remaining(builds, flat(snaps.slice(0, shown - 1))).map((b) => b.id));
+    const alive = new Set(remaining(builds, flat(snaps.slice(0, shown))).map((b) => b.id));
     feedback = {};
     for (const b of builds) {
       if (!before.has(b.id)) continue;
@@ -133,14 +137,14 @@
   newScenario();
 
   // ── 표시 ──────────────────────────────────────────────────────
-  $: visible = mode === "train" ? clues.slice(0, shown) : observations;
   $: activeTol = mode === "train" ? DEFAULT_TOL : tol;
   // 채점 전에는 이번 단서를 뺀 상태까지만 판정을 보여준다(정답 노출 방지).
-  $: judged = mode === "train" && !checked ? visible.slice(0, -1) : visible;
+  $: judged = mode === "train" ? flat(snaps.slice(0, checked ? shown : shown - 1)) : observations;
   $: reasons = new Map(builds.map((b) => [b.id, eliminatedBy(b, judged, activeTol)]));
   $: locked = new Set(builds.filter((b) => reasons.get(b.id)).map((b) => b.id));
   $: alive = builds.filter((b) => !(mode === "train" ? struck.has(b.id) : locked.has(b.id)));
-  $: solved = mode === "train" && checked && shown > 0 && alive.length === 1;
+  $: solved = mode === "train" && checked && shown > 0 && (alive.length === 1 || revealed);
+  $: ended = mode === "train" && checked && shown === snaps.length && !solved;
 </script>
 
 <main class="scout">
@@ -149,7 +153,7 @@
       <h2>{$t("빌드 추론")}</h2>
       <p class="sub">
         {mode === "train"
-          ? $t("정찰 정보가 하나씩 공개됩니다. 불가능해진 빌드를 지우며 상대 빌드를 좁혀 보세요.")
+          ? $t("정찰할 때마다 눈에 띈 건물과 유닛 일부만 보입니다. 불가능해진 빌드를 지우며 상대 빌드를 좁혀 보세요.")
           : $t("직접 본 정보를 입력하면 가능한 빌드만 남습니다. 실전 리플레이 복기에도 쓸 수 있어요.")}
       </p>
       <div class="row">
@@ -173,10 +177,14 @@
         <h3>{$t("정찰 정보")}</h3>
         {#if mode === "train"}
           {#if shown === 0}<p class="sub">{$t("첫 정찰 정보를 열어 시작하세요.")}</p>{/if}
-          <ClueList clues={visible} highlightLast />
+          {#each snaps.slice(0, shown) as snap, i (snap)}
+            <SceneView {snap} latest={i === shown - 1} />
+          {/each}
+          {#if shown > 0}<p class="sub">{$t("눈에 띈 것만 표시됩니다. 안 보인다고 없는 것은 아닙니다.")}</p>{/if}
           {#if solved}
             <div class="solved" role="status">
               <strong>{$t("정답")}: {$tx(secret.name)}</strong>
+              {#if revealed}<p>{$t("정찰만으로는 끝까지 가릴 수 없던 상황입니다. 남은 후보 모두에 대비하는 것이 정답입니다.")}</p>{/if}
               {#if !auto}<p>{$t("판단 실수")}: {mistakes}</p>{/if}
             </div>
             <BuildTips build={secret} me={$myRace} />
@@ -187,9 +195,14 @@
               <button class="btn primary" on:click={check}>{$t("확인")}</button>
             {:else}
               {#if shown > 0 && !auto && Object.keys(feedback).length > 0 && Object.values(feedback).every((f) => f === "good")}
-                <p class="allgood" role="status">{$t("이번 단서 판단이 모두 맞았습니다.")}</p>
+                <p class="allgood" role="status">{$t("이번 장면 판단이 모두 맞았습니다.")}</p>
               {/if}
-              <button class="btn primary" on:click={nextClue}>{$t("다음 정찰 정보")}</button>
+              {#if ended}
+                <p class="sub">{$t("마지막 장면입니다. 남은 후보 중 무엇일지 정한 뒤 정답을 확인하세요.")}</p>
+                <button class="btn primary" on:click={() => (revealed = true)}>{$t("정답 보기")}</button>
+              {:else}
+                <button class="btn primary" on:click={nextClue}>{$t("다음 정찰 정보")}</button>
+              {/if}
             {/if}
             <div class="row">
               <label class="chk"><input type="checkbox" bind:checked={auto} on:change={toggleAuto} /> {$t("자동으로 지우기")}</label>
@@ -317,7 +330,7 @@
   }
   .cols {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 370px minmax(0, 1fr);
     gap: 16px;
     align-items: start;
   }
